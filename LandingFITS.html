@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZORD SpA — ZSUSY FITS ANALYZER</title>
+  <meta
+    name="description"
+    content="Inspección y análisis de archivos FITS y cubos espectrales desde el navegador con modos real, simulado y educacional."
+  />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1626;
+      --surface-2: #131f36;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 14px;
+      --max: 1080px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #101c33 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.8);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050811;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    .hero {
+      padding: 72px 0 56px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 22ch;
+      margin-bottom: 18px;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 64ch;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      max-width: 68ch;
+      margin-bottom: 32px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .shot-placeholder {
+      margin-top: auto;
+      min-height: 170px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* Cuando agregues una captura real, usa <img class="shot-img" src="..." alt="..." /> */
+    .shot-img {
+      margin-top: auto;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .scope-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .scope-list {
+      list-style: none;
+      display: grid;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .scope-list li {
+      color: var(--muted);
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .scope-list li::before {
+      content: "•";
+      color: var(--accent);
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    .scope-list strong {
+      color: var(--text);
+    }
+
+    .cta-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(129, 140, 248, 0.1));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .cta-box p {
+      color: var(--muted);
+      max-width: 58ch;
+      margin: 10px auto 22px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#top" class="brand">ZORD SpA — ZSUSY FITS ANALYZER</a>
+      <nav class="nav-links">
+        <a href="#acceso">Cuenta y créditos</a>
+        <a href="#modos">Modos</a>
+        <a href="#alcance">Alcance</a>
+      </nav>
+      <a href="https://fits-analyzer.zord.cl/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+        Entrar al Analyzer
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. Hero -->
+    <div class="container hero">
+      <span class="eyebrow">ZORD SpA — ZSUSY FITS ANALYZER</span>
+      <h1>Inspección y análisis de archivos FITS y cubos espectrales desde el navegador</h1>
+      <p class="lead">
+        Entorno web orientado a datos astronómicos y cubos de radio/ALMA, con tres modos de trabajo —real, simulado y educacional— conectados a gestión de cuenta y créditos en tiempo real.
+      </p>
+      <div class="actions">
+        <a href="https://fits-analyzer.zord.cl/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          Crear cuenta y entrar al Analyzer
+        </a>
+        <a href="#modos" class="btn btn-secondary">
+          Ver modos de análisis
+        </a>
+      </div>
+    </div>
+
+    <!-- 2. Cómo crear cuenta y usar créditos -->
+    <section id="acceso">
+      <div class="container">
+        <h2 class="section-title">Acceso rápido dentro de fits-analyzer.zord.cl</h2>
+        <p class="section-sub">
+          El registro, la asignación de créditos y el control de uso ocurren directamente dentro del framework. Aquí tienes el flujo visual antes de lanzar tu primer análisis:
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="badge">Paso 1</span>
+            <h3>Registro y creación de usuario</h3>
+            <p>
+              Crea tu usuario dentro de <strong>fits-analyzer.zord.cl</strong> para habilitar tu sesión y vincular tu saldo de créditos contra la API.
+            </p>
+            <div class="shot-placeholder">
+              [CAPTURA 1: Pantalla de registro / creación de usuario en fits-analyzer.zord.cl]
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="badge">Paso 2</span>
+            <h3>Saldo, credencial y consumo de créditos</h3>
+            <p>
+              Revisa tus créditos disponibles y tu credencial activa antes de ejecutar procesos. Cada análisis registra su estado y consumo de forma transparente.
+            </p>
+            <div class="shot-placeholder">
+              [CAPTURA 2: Panel de usuario / saldo de créditos / API key]
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="badge">Paso 3</span>
+            <h3>Carga del FITS y selección de modo</h3>
+            <p>
+              Elige un archivo FITS o cubo (por ejemplo, cubos CO(1-0) o mapas) y selecciona el modo adecuado para tu objetivo.
+            </p>
+            <div class="shot-placeholder">
+              [CAPTURA 3: Vista de carga de archivo FITS y selector de modo]
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Modos disponibles -->
+    <section id="modos">
+      <div class="container">
+        <h2 class="section-title">Tres modos según tu objetivo de trabajo</h2>
+        <p class="section-sub">
+          Cada modo adapta el flujo de trabajo para que no pagues ni te compliques igual si estás validando datos reales, probando escenarios o aprendiendo.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="badge">Modo Real</span>
+            <h3>Análisis Real</h3>
+            <p>
+              <strong>Enfoque:</strong> Inspección de archivos FITS y cubos científicos reales (como observaciones de radio/ALMA).
+            </p>
+            <p>
+              <strong>Qué permite:</strong> Revisar metadatos/cabecera, explorar estructuras espaciales/espectrales y obtener salidas analíticas sobre tus archivos cargados. Consume créditos de tu cuenta según la operación ejecutada.
+            </p>
+            <div class="shot-placeholder">
+              [CAPTURA 4: Ejemplo de salida en Modo Análisis Real — mapa, espectro o resumen FITS]
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="badge">Modo Simulado</span>
+            <h3>Análisis Simulado</h3>
+            <p>
+              <strong>Enfoque:</strong> Pruebas controladas y experimentación de flujos sin depender de un archivo de observación complejo.
+            </p>
+            <p>
+              <strong>Qué permite:</strong> Validar comportamiento del visor/analizador, probar parámetros o comparar escenarios sintéticos/controlados de forma ágil.
+            </p>
+            <div class="shot-placeholder">
+              [CAPTURA 5: Ejemplo de ejecución o parámetros en Modo Análisis Simulado]
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="badge">Modo Educacional</span>
+            <h3>Modo Educacional</h3>
+            <p>
+              <strong>Enfoque:</strong> Aprendizaje guiado para estudiantes, docentes, aficionados avanzados y divulgación científica.
+            </p>
+            <p>
+              <strong>Qué permite:</strong> Entender qué representa cada dimensión, capa o métrica de un FITS con explicaciones accesibles antes de pasar a análisis más densos.
+            </p>
+            <div class="shot-placeholder">
+              [CAPTURA 6: Vista guiada o explicativa en Modo Educacional]
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Alcance actual -->
+    <section id="alcance">
+      <div class="container">
+        <div class="scope-box">
+          <h2 class="section-title">Alcance actual de la herramienta</h2>
+          <ul class="scope-list">
+            <li>
+              <strong>Foco en inspección individual de FITS/cubos:</strong> Optimizado para trabajar sobre archivos o cubos puntuales (ideal para explorar datos de archivo como ALMA/SALVAGE), más que para procesamiento masivo en lote o series temporales largas de cientos de imágenes (como curvas de microlente).
+            </li>
+            <li>
+              <strong>Sin instalar entornos pesados:</strong> Todo se gestiona desde la web conectada al backend de ZORD, manteniendo los detalles internos del motor resguardados.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Cierre -->
+    <section>
+      <div class="container">
+        <div class="cta-box">
+          <h2 class="section-title">¿Listo para probarlo en el framework?</h2>
+          <p>
+            Crea tu cuenta en fits-analyzer.zord.cl, revisa tus créditos y prueba los modos real, simulado y educacional con tus propios archivos.
+          </p>
+          <a href="https://fits-analyzer.zord.cl/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            Ir a fits-analyzer.zord.cl
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>ZSUSY FITS Analyzer · Parte del ecosistema ZORD SpA (https://zord.cl)</span>
+      <a href="https://zord.cl" target="_blank" rel="noopener noreferrer">zord.cl</a>
+    </div>
+  </footer>
+</body>
+</html>
