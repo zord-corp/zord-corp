@@ -472,7 +472,7 @@
                         <ul style="margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 0.8rem; line-height: 1.55;" id="summaryBreakdown">
                             <li><strong>Sellador PQC (1 cr/sello):</strong> hasta 250 documentos sellados (ML-DSA-44).</li>
                             <li><strong>FITS Analyzer:</strong> 125 Labs (2 cr), 50 cubos &le;10 MB (5 cr) o 5 cubos ALMA &gt;50 MB (50 cr).</li>
-                            <li><strong>Gratis (0 cr):</strong> verificación de firmas, espectros por píxel, scripts .PY y BibTeX.</li>
+                            <li><strong>Gratis (0 cr):</strong> Verificación de firmas (en el sellador Digital PQC)</li>
                         </ul>
                     </div>
                 </div>
@@ -585,7 +585,7 @@ function actualizarResumenPlan() {
         document.getElementById('summaryBreakdown').innerHTML = `
             <li><strong>Sellador PQC (1 cr/sello):</strong> hasta ${cr.toLocaleString('es-CL')} documentos sellados (ML-DSA-44).</li>
             <li><strong>FITS Analyzer:</strong> ${(cr / 2).toLocaleString('es-CL')} Labs (2 cr), ${(cr / 5).toLocaleString('es-CL')} cubos &le;10 MB (5 cr) o ${Math.floor(cr / 50).toLocaleString('es-CL')} cubos ALMA &gt;50 MB (50 cr).</li>
-            <li><strong>Gratis (0 cr):</strong> verificación de firmas, espectros por píxel, scripts .PY y BibTeX.</li>
+            <li><strong>Gratis (0 cr):</strong> Verificación de firmas (en el sellador Digital PQC)</li>
         `;
         document.getElementById('btnFlowPlan').href = flowUrl;
         document.getElementById('btnPaypalPlan').href = ppUrl;
